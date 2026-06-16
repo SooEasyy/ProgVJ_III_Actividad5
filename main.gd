@@ -6,6 +6,8 @@ var score = 0
 @onready var score_label = $HBoxContainer/GamePanel/Score
 @onready var sfx_player = $Game/FrogIdle/SFX
 @onready var bgm_player = $Game/FrogIdle/BGM
+@onready var game_area = $Game/GameArea
+@onready var error_label = $HBoxContainer/GamePanel/ErrorLabel
 var save_manager
 
 func _ready():
@@ -26,14 +28,17 @@ func _input(event):
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			if event.pressed:
 
-				score += 1
-				update_score()
+				var rect = game_area.get_global_rect()
 
-				frog.global_position = event.position
-				
-				if $HBoxContainer/GamePanel/HBoxContainer/SFXButton.button_pressed:
-					sfx_player.play()
+				if rect.has_point(event.position):
 
+					score += 1
+					update_score()
+
+					frog.global_position = event.position
+
+					if $HBoxContainer/GamePanel/HBoxContainer/SFXButton.button_pressed:
+						sfx_player.play()
 
 func _on_bgm_button_toggled(toggled_on: bool) -> void:
 	if toggled_on:
@@ -57,9 +62,16 @@ func _on_save_01_pressed() -> void:
 
 
 func _on_load_01_pressed() -> void:
+
+	error_label.text = ""
+
 	var data = save_manager.load_v01()
 
 	if data == null:
+		return
+
+	if data.has("error"):
+		error_label.text = data["error"]
 		return
 
 	score = data["score"]
@@ -67,7 +79,6 @@ func _on_load_01_pressed() -> void:
 	update_score()
 
 	print("LOAD 0.1")
-
 
 func _on_save_03_pressed() -> void:
 	save_manager.save_v03(
@@ -104,3 +115,14 @@ func _on_load_03_pressed()-> void:
 		bgm_player.stop()
 
 	update_score()
+
+
+func _on_clear_pressed() -> void:
+	save_manager.clear_save()
+
+	score = 0
+	update_score()
+
+	frog.global_position = Vector2(0, 0)
+	$HBoxContainer/GamePanel/HBoxContainer/BGMButton.button_pressed = true
+	$HBoxContainer/GamePanel/HBoxContainer/SFXButton.button_pressed = true

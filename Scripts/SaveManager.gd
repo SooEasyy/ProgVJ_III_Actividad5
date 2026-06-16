@@ -42,9 +42,10 @@ func load_v01():
 
 	if data["version"] > "0.1":
 
-		push_error("No se puede cargar una version superior")
-
-		return null
+		return {
+			
+		"error": "No se puede cargar una version superior"
+	}
 
 	return data
 
@@ -104,3 +105,8 @@ func load_v03():
 			data["sfx_enabled"] = true
 
 	return data
+	
+func clear_save():
+
+	if FileAccess.file_exists(SAVE_PATH):
+		DirAccess.remove_absolute(SAVE_PATH)
