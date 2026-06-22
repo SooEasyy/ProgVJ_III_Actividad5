@@ -76,6 +76,13 @@ func _on_load_01_pressed() -> void:
 
 	score = data["score"]
 
+	$HBoxContainer/GamePanel/HBoxContainer/BGMButton.button_pressed = data["bgm_enabled"]
+
+	if data["bgm_enabled"]:
+		bgm_player.play()
+	else:
+		bgm_player.stop()
+
 	update_score()
 
 	print("LOAD 0.1")
